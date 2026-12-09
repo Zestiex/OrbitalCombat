@@ -47,6 +47,19 @@ Orbital Combat runs cleanly on dedicated servers without requiring clients to in
 
 The compiled mod jar is output to `build/libs/orbital_combat-<version>.jar`.
 
+## Releases
+
+GitHub Releases are automated via [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds the mod, runs the JUnit test suite, validates the release tag (`v[0-9]*`), and attaches `orbital_combat-<version>.jar` and `orbital_combat-<version>-sources.jar`.
+
+- **Tag Push (automatic)**: Push a version tag matching `v*` (for example, `v0.1.1`) after updating `version` in `gradle.properties`:
+  ```bash
+  git tag v0.1.1
+  git push origin v0.1.1
+  ```
+- **Manual Workflow Dispatch**: Go to **Actions → Release → Run workflow** on GitHub:
+  - `tag` *(optional)*: Override the release tag (defaults to `v<version>` from `gradle.properties`).
+  - `prerelease` *(optional, default `false`)*: Mark the created GitHub Release as a prerelease.
+
 ## Server-Side & Single-Player Architecture
 
 - `src/main/resources/fabric.mod.json`: Uses `"environment": "*"` and the `"main"` entrypoint (`ModInitializer`) so the mod initializes on both dedicated servers and single-player integrated servers.
