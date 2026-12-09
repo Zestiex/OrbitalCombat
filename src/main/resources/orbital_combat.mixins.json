@@ -1,8 +1,8 @@
 {
 	"required": true,
-	"package": "com.zestiex.templatemod.mixin",
+	"package": "com.zestiex.orbitalcombat.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"server": [],
+	"mixins": [],
 	"injectors": {
 		"defaultRequire": 1
 	},

@@ -1,24 +1,24 @@
-package com.zestiex.templatemod.command;
+package com.zestiex.orbitalcombat.command;
 
-import com.zestiex.templatemod.TemplateMod;
+import com.zestiex.orbitalcombat.OrbitalCombat;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * Registers the example {@code /templatemod} server command.
+ * Registers the {@code /orbitalcombat} server command.
  */
-public final class TemplateCommand {
-	private TemplateCommand() {
+public final class OrbitalCombatCommand {
+	private OrbitalCombatCommand() {
 	}
 
 	public static void register() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
 				dispatcher.register(
-						Commands.literal("templatemod")
+						Commands.literal("orbitalcombat")
 								.executes(context -> {
 									context.getSource().sendSuccess(
-											() -> Component.literal("[" + TemplateMod.MOD_ID + "] Server-side mod is active!"),
+											() -> Component.literal("[" + OrbitalCombat.MOD_ID + "] Orbital Combat is active!"),
 											false
 									);
 									return 1;

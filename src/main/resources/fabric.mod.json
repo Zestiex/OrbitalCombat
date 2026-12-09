@@ -3,18 +3,18 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "${mod_name}",
-	"description": "Server-side Fabric mod for Minecraft 26.3.",
+	"description": "Server-side and single-player Fabric mod for Minecraft 26.3.",
 	"authors": [
 		"Zestiex"
 	],
 	"contact": {
-		"sources": "https://github.com/Zestiex/fabric-26.3-server-mod-template"
+		"sources": "https://github.com/Zestiex/OrbitalCombat"
 	},
 	"license": "MIT",
-	"environment": "server",
+	"environment": "*",
 	"entrypoints": {
-		"server": [
-			"com.zestiex.templatemod.TemplateMod"
+		"main": [
+			"com.zestiex.orbitalcombat.OrbitalCombat"
 		]
 	},
 	"mixins": [

@@ -1,14 +1,14 @@
-package com.zestiex.templatemod;
+package com.zestiex.orbitalcombat;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class TemplateModTest {
+class OrbitalCombatTest {
 	@Test
 	void modIdIsConfigured() {
-		assertFalse(TemplateMod.MOD_ID.isBlank());
-		assertEquals("template_mod", TemplateMod.MOD_ID);
+		assertFalse(OrbitalCombat.MOD_ID.isBlank());
+		assertEquals("orbital_combat", OrbitalCombat.MOD_ID);
 	}
 }

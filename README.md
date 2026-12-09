@@ -1,10 +1,17 @@
-# Fabric 26.3 Server-Side Mod Template
+# Orbital Combat
 
-A minimal, ready-to-build **server-side only** Fabric mod template for **Minecraft 26.3** (Java 25, Fabric Loom, Fabric API, JUnit 5, and GitHub Actions CI).
+A **server-side and single-player** Fabric mod for **Minecraft 26.3** (version `0.1.1`).
+
+Orbital Combat runs cleanly on dedicated servers without requiring clients to install the mod, and also works directly in single-player worlds and Open to LAN sessions.
+
+## Compatibility
+
+- **Dedicated Servers**: Install on the server only — vanilla clients can join without installing the mod.
+- **Single-Player / Open to LAN**: Install in your client's `mods/` folder along with Fabric API to play solo or host LAN worlds.
 
 ## Stack
 
-- **Minecraft**: `26.3` (unobfuscated server jar via `loom.serverOnlyMinecraftJar()`)
+- **Minecraft**: `26.3`
 - **Java**: `25` (auto-provisioned via Gradle Foojay toolchain resolver)
 - **Fabric Loader**: `0.20.1`
 - **Fabric Loom**: `1.19-SNAPSHOT`
@@ -12,22 +19,17 @@ A minimal, ready-to-build **server-side only** Fabric mod template for **Minecra
 - **Gradle**: `9.8.2`
 - **Testing**: JUnit 5 (`5.11.4`)
 
-## Quick Start (Using This Template)
+## Installation
 
-1. Click **Use this template** on GitHub to create your new repository, then clone it.
-2. Update the mod identifiers and metadata:
-   - `gradle.properties`: set `mod_id`, `mod_name`, `group`, and `version`
-   - `settings.gradle`: set `rootProject.name` to match `mod_id`
-   - `src/main/resources/fabric.mod.json`: update `description`, `authors`, `contact.sources`, and `entrypoints.server`
-   - Rename `src/main/resources/template_mod.mixins.json` to `<mod_id>.mixins.json` and update its `package`
-   - Rename the Java package `com.zestiex.templatemod` and `TemplateMod` class (and update `TemplateMod.MOD_ID`)
-3. Build and test:
-   ```bash
-   ./gradlew build
-   ```
-   The compiled jar is output to `build/libs/<mod_id>-<version>.jar`.
+1. Install [Fabric Loader](https://fabricmc.net/) (`>=0.20.1`) for Minecraft `26.3`.
+2. Download [Fabric API](https://modrinth.com/mod/fabric-api) (`0.169.0+26.3` or compatible) and place it in `mods/`.
+3. Build or place `orbital_combat-0.1.1.jar` in your server or client `mods/` folder.
 
-## Useful Commands
+## Commands
+
+- `/orbitalcombat` — Confirms that Orbital Combat is loaded and active on the server or single-player world.
+
+## Development Commands
 
 ```bash
 # Compile, run JUnit tests, and assemble the mod jar
@@ -38,14 +40,18 @@ A minimal, ready-to-build **server-side only** Fabric mod template for **Minecra
 
 # Launch a local Fabric dedicated server for testing
 ./gradlew runServer
+
+# Launch a Minecraft client for single-player testing
+./gradlew runClient
 ```
 
-## Server-Only Configuration
+The compiled mod jar is output to `build/libs/orbital_combat-<version>.jar`.
 
-This template enforces server-side execution in two places:
-- `build.gradle`: `loom { serverOnlyMinecraftJar() }` compiles against the dedicated server jar only (preventing accidental client-only class imports).
-- `src/main/resources/fabric.mod.json`: `"environment": "server"` and `"entrypoints": { "server": [...] }` ensure the mod only loads on dedicated servers (using `DedicatedServerModInitializer`).
-- `src/main/resources/template_mod.mixins.json`: place server mixins inside the `"server"` array.
+## Server-Side & Single-Player Architecture
+
+- `src/main/resources/fabric.mod.json`: Uses `"environment": "*"` and the `"main"` entrypoint (`ModInitializer`) so the mod initializes on both dedicated servers and single-player integrated servers.
+- `src/main/resources/orbital_combat.mixins.json`: Uses the common `"mixins"` array so server-logic mixins apply in both dedicated and integrated servers.
+- **Server-safe APIs**: Code avoids `net.minecraft.client.*` imports so the same jar runs safely on headless dedicated servers and requires no client-side mod installation when joining a multiplayer server.
 
 ## License
 
