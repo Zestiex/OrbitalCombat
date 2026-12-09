@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag override (defaults to v<version> from gradle.properties)'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark the release as a prerelease'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build and test
+        run: ./gradlew build
+
+      - name: Resolve release metadata and verify artifacts
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          read_prop() {
+            local key="$1"
+            grep -E "^${key}=" gradle.properties | head -n1 | cut -d'=' -f2- | tr -d '\r'
+          }
+
+          MOD_ID="$(read_prop mod_id)"
+          MOD_NAME="$(read_prop mod_name)"
+          MOD_VERSION="$(read_prop version)"
+          MC_VERSION="$(read_prop minecraft_version)"
+          LOADER_VERSION="$(read_prop loader_version)"
+          FABRIC_API_VERSION="$(read_prop fabric_api_version)"
+
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            RELEASE_TAG="$GITHUB_REF_NAME"
+          elif [[ -n "$INPUT_TAG" ]]; then
+            RELEASE_TAG="$INPUT_TAG"
+          else
+            RELEASE_TAG="v${MOD_VERSION}"
+          fi
+
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9] ]]; then
+            echo "::error::Resolved release tag '$RELEASE_TAG' must start with 'v' followed by a digit (e.g., v0.1.1)."
+            exit 1
+          fi
+
+          MAIN_JAR="build/libs/${MOD_ID}-${MOD_VERSION}.jar"
+          SOURCES_JAR="build/libs/${MOD_ID}-${MOD_VERSION}-sources.jar"
+
+          if [[ ! -f "$MAIN_JAR" ]]; then
+            echo "::error::Expected release artifact not found: $MAIN_JAR"
+            exit 1
+          fi
+
+          if [[ ! -f "$SOURCES_JAR" ]]; then
+            echo "::error::Expected sources artifact not found: $SOURCES_JAR"
+            exit 1
+          fi
+
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "mod_id=$MOD_ID"
+            echo "mod_name=$MOD_NAME"
+            echo "mod_version=$MOD_VERSION"
+            echo "mc_version=$MC_VERSION"
+            echo "loader_version=$LOADER_VERSION"
+            echo "fabric_api_version=$FABRIC_API_VERSION"
+            echo "main_jar=$MAIN_JAR"
+            echo "sources_jar=$SOURCES_JAR"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          MOD_NAME: ${{ steps.meta.outputs.mod_name }}
+          MOD_VERSION: ${{ steps.meta.outputs.mod_version }}
+          MC_VERSION: ${{ steps.meta.outputs.mc_version }}
+          LOADER_VERSION: ${{ steps.meta.outputs.loader_version }}
+          FABRIC_API_VERSION: ${{ steps.meta.outputs.fabric_api_version }}
+          MAIN_JAR: ${{ steps.meta.outputs.main_jar }}
+          SOURCES_JAR: ${{ steps.meta.outputs.sources_jar }}
+        run: |
+          set -euo pipefail
+
+          MAIN_JAR_NAME="$(basename "$MAIN_JAR")"
+          NOTES="$(cat <<EOF
+          ### Compatibility & Installation
+          - **Minecraft**: \`${MC_VERSION}\` (Java 25+)
+          - **Fabric Loader**: \`>=${LOADER_VERSION}\`
+          - **Fabric API**: \`${FABRIC_API_VERSION}\`
+          - **Environments**: Dedicated Server (server-side; no client mod required) and Single-Player / Open to LAN
+          - **Install**: Place \`${MAIN_JAR_NAME}\` and Fabric API into your \`mods/\` folder.
+          EOF
+          )"
+
+          GH_ARGS=(
+            "$RELEASE_TAG"
+            "$MAIN_JAR"
+            "$SOURCES_JAR"
+            --title "${MOD_NAME} ${RELEASE_TAG}"
+            --notes "$NOTES"
+            --generate-notes
+          )
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            GH_ARGS+=(--target "$GITHUB_SHA")
+          fi
+
+          if [[ "$INPUT_PRERELEASE" == "true" ]]; then
+            GH_ARGS+=(--prerelease)
+          fi
+
+          gh release create "${GH_ARGS[@]}"
