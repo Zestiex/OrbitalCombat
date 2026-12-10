@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.zestiex.orbitalcombat.OrbitalCombat;
+import com.zestiex.orbitalcombat.combat.CombatLogMechanics;
+import com.zestiex.orbitalcombat.combat.MomentumMechanics;
 import com.zestiex.orbitalcombat.combat.TridentMechanics;
 import com.zestiex.orbitalcombat.config.Feature;
 import com.zestiex.orbitalcombat.config.OrbitalCombatConfig;
@@ -16,6 +18,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -179,7 +182,7 @@ public final class OrbitalCombatCommand {
 
 		Feature feature = maybeFeature.get();
 		config.setEnabled(feature, enable);
-		TridentMechanics.syncAllPlayers(source.getServer(), config);
+		syncAllMechanics(source.getServer(), config);
 
 		source.sendSuccess(() -> Component.literal("[Orbital Combat] ")
 				.withStyle(ChatFormatting.AQUA)
@@ -198,7 +201,7 @@ public final class OrbitalCombatCommand {
 
 		Feature feature = maybeFeature.get();
 		boolean nextState = config.toggle(feature);
-		TridentMechanics.syncAllPlayers(source.getServer(), config);
+		syncAllMechanics(source.getServer(), config);
 
 		source.sendSuccess(() -> Component.literal("[Orbital Combat] ")
 				.withStyle(ChatFormatting.AQUA)
@@ -230,7 +233,7 @@ public final class OrbitalCombatCommand {
 
 	private static int reloadConfig(CommandSourceStack source, OrbitalCombatConfig config) {
 		config.reload();
-		TridentMechanics.syncAllPlayers(source.getServer(), config);
+		syncAllMechanics(source.getServer(), config);
 		source.sendSuccess(() -> Component.literal("[Orbital Combat] Reloaded config from disk.")
 				.withStyle(ChatFormatting.GREEN), true);
 		sendConfigMenu(source, config);
@@ -239,11 +242,17 @@ public final class OrbitalCombatCommand {
 
 	private static int resetConfig(CommandSourceStack source, OrbitalCombatConfig config) {
 		config.resetDefaults();
-		TridentMechanics.syncAllPlayers(source.getServer(), config);
+		syncAllMechanics(source.getServer(), config);
 		source.sendSuccess(() -> Component.literal("[Orbital Combat] Reset all features to defaults.")
 				.withStyle(ChatFormatting.YELLOW), true);
 		sendConfigMenu(source, config);
 		return 1;
+	}
+
+	private static void syncAllMechanics(MinecraftServer server, OrbitalCombatConfig config) {
+		TridentMechanics.syncAllPlayers(server, config);
+		MomentumMechanics.syncAllPlayers(server, config);
+		CombatLogMechanics.syncAllPlayers(server, config);
 	}
 
 	private static Optional<Feature> resolveFeatureOrError(CommandSourceStack source, String rawId) {

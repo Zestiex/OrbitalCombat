@@ -28,6 +28,9 @@ class OrbitalCombatConfigTest {
 		assertTrue(config.isEnabled(Feature.TRIDENT_SWORD_COOLDOWN));
 		assertTrue(config.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING));
 		assertFalse(config.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING_DAMAGE));
+		assertTrue(config.isEnabled(Feature.SHIELD_DISABLED_DAMAGE_REDUCTION));
+		assertTrue(config.isEnabled(Feature.MOMENTUM_HEAT));
+		assertTrue(config.isEnabled(Feature.COMBAT_LOG));
 	}
 
 	@Test
@@ -37,6 +40,7 @@ class OrbitalCombatConfigTest {
 		config.load();
 
 		config.setEnabled(Feature.TRIDENT_SWORD_COOLDOWN, false);
+		config.setEnabled(Feature.COMBAT_LOG, false);
 		boolean toggledDamage = config.toggle(Feature.TRIDENT_MELEE_LIGHTNING_DAMAGE);
 		assertTrue(toggledDamage);
 
@@ -46,11 +50,17 @@ class OrbitalCombatConfigTest {
 		assertFalse(reloaded.isEnabled(Feature.TRIDENT_SWORD_COOLDOWN));
 		assertTrue(reloaded.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING));
 		assertTrue(reloaded.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING_DAMAGE));
+		assertTrue(reloaded.isEnabled(Feature.SHIELD_DISABLED_DAMAGE_REDUCTION));
+		assertTrue(reloaded.isEnabled(Feature.MOMENTUM_HEAT));
+		assertFalse(reloaded.isEnabled(Feature.COMBAT_LOG));
 
 		reloaded.resetDefaults();
 		assertTrue(reloaded.isEnabled(Feature.TRIDENT_SWORD_COOLDOWN));
 		assertTrue(reloaded.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING));
 		assertFalse(reloaded.isEnabled(Feature.TRIDENT_MELEE_LIGHTNING_DAMAGE));
+		assertTrue(reloaded.isEnabled(Feature.SHIELD_DISABLED_DAMAGE_REDUCTION));
+		assertTrue(reloaded.isEnabled(Feature.MOMENTUM_HEAT));
+		assertTrue(reloaded.isEnabled(Feature.COMBAT_LOG));
 	}
 
 	@Test
@@ -74,6 +84,9 @@ class OrbitalCombatConfigTest {
 		String saved = Files.readString(configFile, StandardCharsets.UTF_8);
 		assertTrue(saved.contains("trident_melee_lightning"));
 		assertTrue(saved.contains("trident_melee_lightning_damage"));
+		assertTrue(saved.contains("shield_disabled_damage_reduction"));
+		assertTrue(saved.contains("momentum_heat"));
+		assertTrue(saved.contains("combat_log"));
 	}
 
 	@Test

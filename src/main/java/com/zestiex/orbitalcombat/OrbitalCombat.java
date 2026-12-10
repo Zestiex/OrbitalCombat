@@ -1,5 +1,7 @@
 package com.zestiex.orbitalcombat;
 
+import com.zestiex.orbitalcombat.combat.CombatLogMechanics;
+import com.zestiex.orbitalcombat.combat.MomentumMechanics;
 import com.zestiex.orbitalcombat.combat.TridentMechanics;
 import com.zestiex.orbitalcombat.command.OrbitalCombatCommand;
 import com.zestiex.orbitalcombat.config.OrbitalCombatConfig;
@@ -26,6 +28,8 @@ public class OrbitalCombat implements ModInitializer {
 		config.load();
 
 		TridentMechanics.register(config);
+		MomentumMechanics.register(config);
+		CombatLogMechanics.register(config);
 		OrbitalCombatCommand.register(config);
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server ->
